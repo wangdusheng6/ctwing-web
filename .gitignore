@@ -21,3 +21,4 @@ server/data/
 # 本地校验用的临时构建输出
 .out/
 .tmpbuild/
+.checkbuild/
