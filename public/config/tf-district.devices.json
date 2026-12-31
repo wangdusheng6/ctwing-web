@@ -1,0 +1,121 @@
+{
+  "source": "TFDistrict.blend",
+  "coordinateSystem": "three: +x east, +y up, -z north (meters, relative to model origin)",
+  "devices": [
+    {
+      "id": "11f_gateway",
+      "name": "11F 楼层网关",
+      "type": "gateway",
+      "floor": "11F",
+      "productKey": "",
+      "deviceName": "11f_gateway",
+      "blender": {
+        "x": 2.12,
+        "y": -3.65,
+        "z": 33.46
+      },
+      "three": {
+        "x": 2.12,
+        "y": 33.46,
+        "z": 3.65
+      },
+      "anchor": "11F 内景 · bench 06 E3 工位"
+    },
+    {
+      "id": "11f_hvac_north",
+      "name": "11F 北区空调",
+      "type": "hvac",
+      "floor": "11F",
+      "productKey": "",
+      "deviceName": "11f_hvac_north",
+      "blender": {
+        "x": 15.59,
+        "y": 7.14,
+        "z": 33.46
+      },
+      "three": {
+        "x": 15.59,
+        "y": 33.46,
+        "z": -7.14
+      },
+      "anchor": "11F 内景 · bench 01 W4 工位"
+    },
+    {
+      "id": "11f_light_lobby",
+      "name": "11F 大厅照明",
+      "type": "light",
+      "floor": "11F",
+      "productKey": "",
+      "deviceName": "11f_light_lobby",
+      "blender": {
+        "x": -0.82,
+        "y": -6.79,
+        "z": 33.46
+      },
+      "three": {
+        "x": -0.82,
+        "y": 33.46,
+        "z": 6.79
+      },
+      "anchor": "11F 内景 · bench 07 E2 工位"
+    },
+    {
+      "id": "11f_meter_west",
+      "name": "11F 配电电表",
+      "type": "meter",
+      "floor": "11F",
+      "productKey": "",
+      "deviceName": "11f_meter_west",
+      "blender": {
+        "x": 15.59,
+        "y": 15.02,
+        "z": 33.46
+      },
+      "three": {
+        "x": 15.59,
+        "y": 33.46,
+        "z": -15.02
+      },
+      "anchor": "11F 内景 · bench 00 W4 工位"
+    },
+    {
+      "id": "11f_temp_east",
+      "name": "11F 东区温湿度",
+      "type": "temperature_humidity",
+      "floor": "11F",
+      "productKey": "",
+      "deviceName": "11f_temp_east",
+      "blender": {
+        "x": -1.81,
+        "y": -9.71,
+        "z": 33.46
+      },
+      "three": {
+        "x": -1.81,
+        "y": 33.46,
+        "z": 9.71
+      },
+      "anchor": "11F 内景 · bench 08 E2 工位"
+    },
+    {
+      "id": "11f_temp_west",
+      "name": "11F 西区温湿度",
+      "type": "temperature_humidity",
+      "floor": "11F",
+      "productKey": "",
+      "deviceName": "11f_temp_west",
+      "blender": {
+        "x": 7.52,
+        "y": 18.73,
+        "z": 33.46
+      },
+      "three": {
+        "x": 7.52,
+        "y": 33.46,
+        "z": -18.73
+      },
+      "anchor": "11F 内景 · bench 04 W2 工位"
+    }
+  ],
+  "note": "锚点落在 11F 标准层内景（public/models/tf-office-floor.glb）的真实工位上：three 坐标为片区局部坐标（+x 东、+y 上、-z 北，米），由内景模型矩阵换算而来。"
+}

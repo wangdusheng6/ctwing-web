@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Wanlon Castle | 多站点数字孪生</title>
+  <link rel="stylesheet" href="/src/styles/main.css" />
+  <link rel="stylesheet" href="/src/styles/tf.css" />
+</head>
+
+<body>
+  <div id="app" class="castle-app tf-app" data-site="castle">
+    <!-- 顶部青色导航 -->
+    <header class="topbar">
+      <button id="btnSidebar" class="topbar__toggle" type="button"
+        aria-label="展开或收起侧栏" aria-expanded="true">
+        <span class="topbar__toggle-icon" aria-hidden="true"></span>
+      </button>
+      <div class="brand">
+        <span class="brand__mark">
+          <img class="brand__crest" src="/brand/crest.png" alt="" aria-hidden="true" />
+        </span>
+        <span class="brand__meta">
+          <span class="brand__name">Wanlon Castle</span>
+        </span>
+      </div>
+      <nav id="siteTabs" class="site-tabs" aria-label="站点切换"></nav>
+    </header>
+
+    <!-- 深蓝侧栏：按站点显示不同内容 -->
+    <aside class="sidebar">
+      <!-- 站点链路：所有建筑在同一地球上，按 SITE_EDGES 首尾相连，点一行就进那一站 -->
+      <div class="sidebar__section sidebar__section--link">
+        <div class="sidebar__heading">站点链路</div>
+        <ol id="linkChain" class="link-chain" aria-label="站点链路"></ol>
+      </div>
+
+      <!-- 场景信息：所有站点共用同一套字段，值随站点切换 -->
+      <div class="sidebar__section sidebar__section--scene">
+        <div class="sidebar__heading">场景信息</div>
+        <dl class="info">
+          <div class="info__row">
+            <dt>场景</dt>
+            <dd id="sceneName">—</dd>
+          </div>
+          <div class="info__row">
+            <dt>位置</dt>
+            <dd id="scenePlace" class="info__wrap">—</dd>
+          </div>
+          <div class="info__row">
+            <dt>坐标(WGS84)</dt>
+            <dd id="sceneCoord" class="info__mono">—</dd>
+          </div>
+          <div class="info__row">
+            <dt>设备位置</dt>
+            <dd><span id="siteDeviceFloorName" class="accent">—</span></dd>
+          </div>
+          <div class="info__row">
+            <dt>楼层标高</dt>
+            <dd id="siteDeviceFloorHeight" class="info__mono">—</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- 食品工厂：进组态监控画面，与三维站互相切换（行皮肤复用 .remote-list / .remote-item） -->
+      <div class="sidebar__site hmi-only">
+        <div class="sidebar__section">
+          <ul class="remote-list">
+            <li>
+              <a id="hmiLink" class="remote-item hmi-link" href="http://localhost:8787/hmi" target="_self">
+                <span>打开工厂组态画面</span>
+                <span class="hmi-link__hint" aria-hidden="true">›</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sidebar__site castle-only">
+        <!-- 城堡本地设备：本站点自有，侧栏直接开关 -->
+        <div class="sidebar__section sidebar__section--local">
+          <div class="sidebar__heading">本地设备 <span id="localCount" class="sidebar__count">—</span></div>
+          <ul id="localList" class="remote-list" aria-label="本地设备开关"></ul>
+        </div>
+
+        <!-- 远程设备：不用进通服大厦，在城堡侧栏开关 11F 的设备 -->
+        <div class="sidebar__section sidebar__section--remote">
+          <div class="sidebar__heading">远程设备 <span id="remoteCount" class="sidebar__count">—</span></div>
+          <ul id="remoteList" class="remote-list" aria-label="远程设备开关"></ul>
+        </div>
+      </div>
+
+      <!-- 通服大厦 -->
+      <div class="sidebar__site tf-only">
+        <div class="sidebar__section sidebar__section--devices">
+          <div class="sidebar__heading sidebar__heading--devices">
+            <span>本地设备 <span id="deviceCount" class="sidebar__count">0</span></span>
+            <button id="deviceAdd" class="device-add" type="button" title="在 11 楼楼面上点选位置新增设备">
+              ＋ 新增
+            </button>
+          </div>
+          <button id="platformReconnect" class="platform-badge" type="button" data-state="offline"
+            title="检查桥接服务与 CTWing 凭据">
+            <span class="platform-badge__dot"></span>
+            <span id="platformBadge">CTWing 未连接 · 仅本地</span>
+          </button>
+          <ul id="deviceList" class="device-list"></ul>
+        </div>
+      </div>
+
+      <!-- 其它站点的设备区域（城堡用现成房间 / 三座塔楼是一层楼板），可增删拖动 -->
+      <div class="sidebar__site device-only">
+        <div class="sidebar__section sidebar__section--devices">
+          <div class="sidebar__heading sidebar__heading--devices">
+            <span>本站设备 <span id="siteDeviceCount" class="sidebar__count">0</span></span>
+            <button id="siteDeviceAdd" class="device-add" type="button" title="点选设备所在的房间地面，新增设备">
+              ＋ 新增
+            </button>
+          </div>
+          <button id="siteDeviceReconnect" class="platform-badge" type="button" data-state="offline"
+            title="检查桥接服务与 CTWing 凭据">
+            <span class="platform-badge__dot"></span>
+            <span id="siteDeviceBadge">CTWing 未连接 · 仅本地</span>
+          </button>
+          <ul id="siteDeviceList" class="device-list"></ul>
+        </div>
+      </div>
+    </aside>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- 主内容区 -->
+    <main class="main">
+      <section class="toolbar">
+        <h1 id="toolbarTitle" class="toolbar__title">城堡总览</h1>
+        <div class="view-switch" role="group" aria-label="视角切换">
+          <button id="btnViewPrimary" class="view-switch__btn is-active" type="button">城堡视角</button>
+          <button id="btnViewSecondary" class="view-switch__btn" type="button" hidden>11 楼</button>
+          <button id="btnViewTertiary" class="view-switch__btn" type="button" hidden>客厅</button>
+          <button id="btnViewDevice" class="view-switch__btn" type="button" hidden>设备层</button>
+          <button id="btnViewWorld" class="view-switch__btn view-switch__btn--world" type="button">全网总览</button>
+        </div>
+        <div class="view-switch view-switch--base" role="group" aria-label="底图切换">
+          <button id="btnBaseSat" class="view-switch__btn is-active" type="button">卫星</button>
+          <button id="btnBaseStreet" class="view-switch__btn" type="button">街道</button>
+        </div>
+      </section>
+
+      <section class="viewport">
+        <div id="cesiumContainer"></div>
+
+        <!-- 城堡浮层 -->
+        <div class="float-card hud-card castle-only">
+          <div class="hud-card__head">
+            <span class="dot dot--pulse"></span>
+            实时状态
+          </div>
+          <div id="hud" class="hud-card__value">—</div>
+        </div>
+
+        <div class="float-card status-card castle-only">
+          <div class="status-card__head">
+            <span class="dot dot--ok"></span>
+            场景中心
+          </div>
+          <div id="status" class="status-card__value">初始化中…</div>
+        </div>
+
+        <!-- 城堡顶部指标卡：与通服大厦同一套卡片样式，位置在 main.css 里按城堡布局单独让位 -->
+        <div class="stat-strip castle-only">
+          <div class="stat-card">
+            <span class="stat-card__label">设备总数</span>
+            <span id="castleStatTotal" class="stat-card__value">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__label">在线设备</span>
+            <span id="castleStatOnline" class="stat-card__value">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__label">平均温度</span>
+            <span id="castleStatTemp" class="stat-card__value">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__label">实时功率</span>
+            <span id="castleStatPower" class="stat-card__value">—</span>
+          </div>
+        </div>
+
+        <!-- 通服大厦浮层 -->
+        <div class="stat-strip tf-only">
+          <div class="stat-card">
+            <span class="stat-card__label">设备总数</span>
+            <span id="statTotal" class="stat-card__value">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__label">在线设备</span>
+            <span id="statOnline" class="stat-card__value">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__label">11F 平均温度</span>
+            <span id="statTemp" class="stat-card__value">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__label">实时功率</span>
+            <span id="statPower" class="stat-card__value">—</span>
+          </div>
+        </div>
+
+        <aside id="devicePanel" class="device-panel" hidden>
+          <button id="devicePanelClose" class="device-panel__close" type="button" aria-label="关闭设备详情">×</button>
+          <div class="device-panel__head">
+            <span id="devicePanelDot" class="device-panel__dot"></span>
+            <div>
+              <div id="devicePanelType" class="device-panel__type">设备</div>
+              <h2 id="devicePanelName" class="device-panel__name">—</h2>
+            </div>
+          </div>
+          <div class="device-panel__meta">
+            <span id="devicePanelMeta">—</span>
+            <span id="devicePanelOnline" class="device-panel__online">—</span>
+          </div>
+          <div id="devicePanelPlatform" class="device-panel__platform" data-state="idle">未同步到平台</div>
+          <div class="device-panel__pos">
+            <span class="device-panel__pos-label">位置</span>
+            <span id="devicePanelPos" class="device-panel__pos-value">—</span>
+            <span id="devicePanelPosHint" class="device-panel__pos-hint">按住设备拖动可挪位置</span>
+          </div>
+          <div class="device-panel__power">
+            <span class="device-panel__power-label">电源</span>
+            <span id="devicePanelPowerState" class="device-panel__power-state">—</span>
+            <button id="devicePanelPower" class="switch" type="button" role="switch" aria-checked="true"
+              aria-label="设备开关"></button>
+          </div>
+          <dl id="deviceMetrics" class="metric-list"></dl>
+          <button id="devicePanelDelete" class="device-panel__delete" type="button" hidden>删除设备</button>
+        </aside>
+
+        <!-- 新增设备：点选落点提示 -->
+        <div id="placeHint" class="place-hint" hidden>
+          <span class="place-hint__dot"></span>
+          <span>点击 11 楼楼板放置新设备</span>
+          <button id="placeCancel" class="place-hint__cancel" type="button">取消</button>
+        </div>
+
+        <!-- 新增设备表单 -->
+        <div id="deviceDialog" class="dialog" hidden>
+          <div class="dialog__mask" data-close="1"></div>
+          <form id="deviceForm" class="dialog__panel" autocomplete="off">
+            <h2 class="dialog__title">新增设备</h2>
+            <p id="deviceFormHint" class="dialog__hint">—</p>
+            <label class="dialog__field">
+              设备名称
+              <input id="deviceFormName" type="text" maxlength="24" required placeholder="例如：11F 东区温湿度">
+            </label>
+            <label class="dialog__field">
+              设备类型
+              <select id="deviceFormType"></select>
+            </label>
+            <label class="dialog__field">
+              设备编号（deviceSn）
+              <input id="deviceFormSn" type="text" maxlength="32">
+            </label>
+            <div class="dialog__actions">
+              <button type="button" class="dialog__btn" data-close="1">取消</button>
+              <button type="submit" class="dialog__btn dialog__btn--primary">创建并放置</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 删除确认 -->
+        <div id="confirmDialog" class="dialog" hidden>
+          <div class="dialog__mask" data-close="1"></div>
+          <div class="dialog__panel" role="alertdialog" aria-modal="true">
+            <h2 id="confirmTitle" class="dialog__title">删除设备</h2>
+            <p id="confirmMessage" class="dialog__hint">—</p>
+            <div class="dialog__actions">
+              <button type="button" class="dialog__btn" data-close="1">取消</button>
+              <button id="confirmOk" type="button" class="dialog__btn dialog__btn--danger">删除</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="toast" class="toast" hidden></div>
+
+        <!-- 太阳面板：全局一个太阳，拖轨迹 / 调高度角 -->
+        <aside id="sunPanel" class="sun-panel" aria-label="太阳位置">
+          <div class="sun-panel__head">
+            <span class="sun-panel__title">太阳</span>
+            <span id="sunClock" class="sun-panel__clock">--:--</span>
+          </div>
+          <svg id="sunArc" class="sun-panel__arc" viewBox="0 0 220 92" role="img" aria-label="太阳轨迹">
+            <line id="sunArcHorizon" class="sun-panel__horizon" x1="12" x2="208" y1="0" y2="0" />
+            <path id="sunArcBelow" class="sun-panel__path sun-panel__path--below" d="" />
+            <path id="sunArcAbove" class="sun-panel__path" d="" />
+            <circle id="sunArcDot" class="sun-panel__dot" r="6" cx="110" cy="40" />
+          </svg>
+          <div class="sun-panel__row">
+            <label for="sunElevation">高度角</label>
+            <input id="sunElevation" class="sun-panel__slider" type="range" min="-18" max="66" step="1"
+                   aria-label="太阳高度角" />
+            <output id="sunElevationValue" class="sun-panel__value">--</output>
+          </div>
+          <div class="sun-panel__row">
+            <span>方位角</span>
+            <span id="sunAzimuthValue" class="sun-panel__value">--</span>
+          </div>
+          <div class="sun-panel__row">
+            <span>日地距离</span>
+            <span id="sunDistanceValue" class="sun-panel__value">--</span>
+          </div>
+          <div class="sun-panel__row">
+            <span>视直径</span>
+            <span id="sunDiameterValue" class="sun-panel__value">--</span>
+          </div>
+          <div class="sun-panel__row">
+            <span>日期</span>
+            <span id="sunDateValue" class="sun-panel__value">--</span>
+          </div>
+          <div id="sunSeasons" class="sun-panel__seasons" role="group" aria-label="太阳轨迹">
+            <button type="button" data-season="summer">夏至</button>
+            <button type="button" data-season="equinox">春秋分</button>
+            <button type="button" data-season="winter">冬至</button>
+          </div>
+        </aside>
+
+        <div id="loading" class="loading-mask">正在加载场景与模型…</div>
+        <div class="tf-status tf-only"><span id="tfStatus">初始化中…</span></div>
+
+        <!-- 键位 / 手势说明：按 ? 开合 -->
+        <aside id="keyHelp" class="key-help" hidden>
+          <div class="key-help__head">
+            <span>快捷键与手势</span>
+            <button id="keyHelpClose" class="key-help__close" type="button" aria-label="关闭快捷键说明">×</button>
+          </div>
+          <dl class="key-help__list">
+            <div class="key-help__row"><dt>1 – 5</dt><dd>直达第 N 个站点</dd></div>
+            <div class="key-help__row"><dt>[ / ]</dt><dd>沿链路上 / 下一站</dd></div>
+            <div class="key-help__row"><dt>V</dt><dd>主视角 ↔ 11 楼</dd></div>
+            <div class="key-help__row"><dt>W</dt><dd>站点 ↔ 全网总览</dd></div>
+            <div class="key-help__row"><dt>M</dt><dd>卫星 ↔ 街道底图</dd></div>
+            <div class="key-help__row"><dt>R</dt><dd>复位到当前站点主视角</dd></div>
+            <div class="key-help__row"><dt>Esc</dt><dd>关闭浮层 / 回到主视角</dd></div>
+            <div class="key-help__row"><dt>两指捏合</dt><dd>缩放</dd></div>
+            <div class="key-help__row"><dt>双指滑动 / 滚轮</dt><dd>平移视域</dd></div>
+            <div class="key-help__row"><dt>← / →</dt><dd>绕站点旋转</dd></div>
+            <div class="key-help__row"><dt>↑ / ↓</dt><dd>抬高压低俯仰</dd></div>
+            <div class="key-help__row"><dt>Shift + 滚轮</dt><dd>绕站点旋转</dd></div>
+            <div class="key-help__row"><dt>Alt + 滚轮</dt><dd>抬高压低俯仰</dd></div>
+            <div class="key-help__row"><dt>双击画布</dt><dd>复位视角</dd></div>
+            <div class="key-help__row"><dt>太阳面板</dt><dd>拖轨迹图或高度角滑杆移动太阳</dd></div>
+            <div class="key-help__row"><dt>三指横滑</dt><dd>触屏切站</dd></div>
+            <div class="key-help__row"><dt>?</dt><dd>开合本说明</dd></div>
+          </dl>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/src/app/main.ts"></script>
+  <script>
+    // 组态监控入口：带上当前三维站地址，组态页里的「返回三维站」原路回来
+    (function () {
+      const link = document.getElementById('hmiLink');
+      if (!link) return;
+      const refresh = function () {
+        const url = location.protocol + '//' + location.hostname + ':8787/hmi?from=' + encodeURIComponent(location.href);
+        link.href = url;
+      };
+      refresh();
+      document.getElementById('siteTabs')?.addEventListener('click', function () {
+        setTimeout(refresh, 0);
+      });
+    })();
+  </script>
+</body>
+
+</html>

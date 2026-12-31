@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.pnpm-store/
+.tmp/
+tmp*/
+*.local
+.env.local
+.DS_Store
+
+# 本地运行产物
+*.log
+
+# Blender 自动备份与 Python 缓存
+*.blend1
+*.bak
+__pycache__/
+
+# 桥接服务的设备清单（运行时数据）
+server/data/
+
+# 本地校验用的临时构建输出
+.out/
+.tmpbuild/

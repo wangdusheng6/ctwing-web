@@ -1,0 +1,1149 @@
+/* ============================================================
+   Wanlon Castle | 城堡 Demo
+   视觉语言：墨黑界面骨架 + 暖白纸面 + 单一点缀青（低饱和）
+   直角化取向：卡片、按钮、分组一律 2px 微圆角，不再用胶囊
+   ============================================================ */
+
+:root {
+  /* 点缀色（冰青，低饱和，只做焦点用） */
+  --cyan-500: #6d9aa3;
+  --cyan-600: #4f7781;
+  --cyan-400: #9dc3cb;
+  --cyan-050: #eef3f4;
+
+  /* 墨黑骨架 */
+  --navy-900: #090c0e;
+  --navy-800: #11161a;
+  --navy-700: #1a2229;
+  --navy-text: #c6ced3;
+
+  /* 中性色 */
+  --white: #ffffff;
+  --bg: #f0f1ef;
+  --panel: #fbfbf9;
+  --line: #e2e3df;
+  --text: #151a1e;
+  --text-soft: #4c565d;
+  --muted: #8b9498;
+
+  /* 字体 */
+  --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+    "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Code", "SF Mono", Consolas, Menlo, monospace;
+
+  /* 尺寸 */
+  --topbar-h: 52px;
+  --sidebar-w: 240px;
+  --radius: 2px;
+
+  /* 描边与阴影：靠 1px 线分层，不靠大投影 */
+  --hairline: rgba(20, 25, 29, 0.12);
+  --hairline-dark: rgba(255, 255, 255, 0.09);
+  --shadow-sm: 0 1px 1px rgba(9, 12, 14, 0.05);
+  --shadow-md: 0 2px 12px rgba(9, 12, 14, 0.1);
+}
+
+/* ---------- Reset ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(109, 154, 163, 0.26);
+}
+
+/* ---------- App 布局 ---------- */
+
+.castle-app {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  grid-template-rows: var(--topbar-h) minmax(0, 1fr);
+  grid-template-areas:
+    "topbar topbar"
+    "sidebar main";
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  /* 移动端地址栏动态变化时更稳 */
+  overflow: hidden;
+}
+
+/* ---------- 顶部墨黑导航 ---------- */
+
+.topbar {
+  grid-area: topbar;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px 0 16px;
+  color: #eef1f2;
+  background: var(--navy-900);
+  border-bottom: 1px solid var(--hairline-dark);
+  position: relative;
+  z-index: 30;
+}
+
+/* 顶栏底部一像素点缀线，替代原来的整条青色渐变 */
+.topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--cyan-500), rgba(109, 154, 163, 0) 62%);
+  opacity: 0.85;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  /* 品牌区不参与压缩：站点 tab 变多时挤的是 tab（可横向滚），不是纹章和站名 */
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+/* 纹章：原图是透明底黑线稿，反相成白线直接压墨黑顶栏，不加底板更干净 */
+.brand__mark {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius);
+  display: grid;
+  place-items: center;
+  background: none;
+}
+
+.brand__crest {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  filter: invert(1);
+  opacity: 0.92;
+}
+
+.brand__name {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand__meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.topbar__toggle {
+  flex: 0 0 auto;
+  /* 左栏条跟随侧栏宽度，开关与侧栏左缘对齐 */
+  width: var(--sidebar-w);
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  padding-left: 20px;
+  border: none;
+  border-right: 1px solid var(--hairline-dark);
+  border-radius: 0;
+  background: transparent;
+  color: #c6ced3;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+/* 收起侧栏时，左栏条缩回纯图标尺寸 */
+#app.sidebar-collapsed .topbar__toggle {
+  width: 34px;
+  padding-left: 16px;
+  border-right: none;
+}
+
+.topbar__toggle:hover {
+  background: #ffffff12;
+  color: #fff;
+}
+
+/* 侧栏开关图标：三条横线直接用渐变画出来，不依赖任何图标字符 */
+.topbar__toggle-icon {
+  display: block;
+  width: 16px;
+  height: 11px;
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 50% / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat;
+}
+
+/* 宽屏手动收起侧栏 */
+#app.sidebar-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "topbar"
+    "main";
+}
+
+#app.sidebar-collapsed .sidebar {
+  display: none;
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+.site-tabs {
+  display: inline-flex;
+  /* 空间不够时由 tab 条自己横向滚动，不去压扁左侧品牌 */
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 0;
+  /* 品牌在左、站点在右，顶栏右端不再留一块空黑 */
+  margin-left: auto;
+  padding: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  border: 1px solid var(--hairline-dark);
+  /* 站点数量可变：够宽时横排，窄屏横向滚动，不挤压标题 */
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.site-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.site-tab {
+  position: relative;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #97a2a8;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.site-tab + .site-tab {
+  box-shadow: inset 1px 0 0 var(--hairline-dark);
+}
+
+.site-tab:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #eef1f2;
+}
+
+.site-tab.is-active {
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+  box-shadow: inset 0 -2px 0 var(--cyan-500);
+}
+
+.site-tab.is-active + .site-tab {
+  box-shadow: inset 1px 0 0 var(--hairline-dark);
+}
+
+.site-tab:focus-visible {
+  outline: 1px solid var(--cyan-400);
+  outline-offset: -3px;
+}
+
+/* 多站点共用同一页面：按 data-site 只显示当前站点的侧栏 / 浮层 */
+#app:not([data-site="castle"]) .castle-only,
+#app:not([data-site="tf"]) .tf-only {
+  display: none !important;
+}
+
+.sidebar__site {
+  display: none;
+  flex-direction: column;
+  /* 一个站点可能同时显示多个块（城堡本地块 + 通用设备块），按内容高度排开，超出交给侧栏滚动 */
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+#app[data-site="castle"] .sidebar__site.castle-only,
+#app[data-site="tf"] .sidebar__site.tf-only,
+/* 食品工厂：组态监控入口 */
+#app[data-site="factory"] .sidebar__site.hmi-only,
+/* 带设备层的站点：城堡 / 上海 / 广州 / 香港 各显示一份通用设备块 */
+#app[data-site="castle"] .sidebar__site.device-only,
+#app[data-site="shanghai"] .sidebar__site.device-only,
+#app[data-site="guangzhou"] .sidebar__site.device-only,
+#app[data-site="hongkong"] .sidebar__site.device-only {
+  display: flex;
+}
+
+/* 组态监控入口（仅工厂站显示）：行皮肤复用 .remote-item，这里只补链接外观 */
+.hmi-link {
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: #e4e9eb;
+  text-decoration: none;
+}
+
+.hmi-link:hover {
+  color: #eaf6ff;
+}
+
+.hmi-link__hint {
+  flex: 0 0 auto;
+  font-size: 13px;
+  line-height: 1;
+  color: #7fa8c4;
+}
+
+.hmi-link:hover .hmi-link__hint {
+  color: var(--cyan-400);
+}
+
+
+/* ---------- 墨黑侧栏 ---------- */
+
+.sidebar {
+  grid-area: sidebar;
+  display: flex;
+  flex-direction: column;
+  background: var(--navy-800);
+  color: var(--navy-text);
+  padding: 22px 0 18px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  z-index: 20;
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 0;
+}
+
+.sidebar__section {
+  padding: 0 20px;
+}
+
+.sidebar__heading {
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--hairline-dark);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #7d878d;
+}
+
+.info {
+  display: grid;
+  gap: 0;
+  margin-top: 4px;
+}
+
+.info__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 12.5px;
+}
+
+.info__row dt {
+  color: #7d878d;
+}
+
+.info__row dd {
+  color: #e4e9eb;
+  text-align: right;
+}
+
+.accent {
+  color: var(--cyan-400);
+  font-weight: 500;
+}
+
+/* ---------- 设备开关：方角拨片，暗底亮态 ---------- */
+
+.switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 1px;
+  background: #6a747c;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.switch[aria-checked='true'] {
+  border-color: rgba(109, 154, 163, 0.55);
+  background: rgba(109, 154, 163, 0.2);
+}
+
+.switch[aria-checked='true']::after {
+  transform: translateX(16px);
+  background: var(--cyan-400);
+}
+
+.switch:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.switch:focus-visible {
+  outline: 1px solid var(--cyan-400);
+  outline-offset: 2px;
+}
+
+/* ---------- 城堡远程设备面板 ---------- */
+
+.sidebar__section--remote {
+  margin-top: 18px;
+}
+
+.remote-list {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.remote-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  background: #11161a;
+}
+
+.remote-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.remote-item__name {
+  font-size: 12px;
+  color: #e4e9eb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.16s ease;
+}
+
+.remote-item__meta {
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: #5f6a70;
+}
+
+.remote-item__state {
+  flex: 0 0 auto;
+  min-width: 24px;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--cyan-400);
+  text-align: right;
+}
+
+.remote-item.is-off .remote-item__name {
+  color: #5f6a70;
+}
+
+.remote-item.is-off .remote-item__state {
+  color: #5f6a70;
+}
+
+/* ---------- 主内容 ---------- */
+
+.main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.toolbar {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 13px 22px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.toolbar__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.toolbar__title::before {
+  content: "";
+  width: 2px;
+  height: 15px;
+  border-radius: 0;
+  background: var(--cyan-500);
+}
+
+/* ---------- 3D 视口 ---------- */
+
+.viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #e7e9e7;
+}
+
+#cesiumContainer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#cesiumContainer .cesium-viewer,
+#cesiumContainer .cesium-viewer-cesiumWidgetContainer,
+#cesiumContainer .cesium-widget,
+#cesiumContainer .cesium-widget canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* Cesium 版权条：ion 图标不显示，只留底图的数据署名（署名必须保留） */
+#cesiumContainer .cesium-credit-logoContainer {
+  display: none !important;
+}
+
+/* ---------- 浮层卡片（纸面质感，直角描边） ---------- */
+
+.float-card {
+  position: absolute;
+  z-index: 10;
+  padding: 11px 13px;
+  border-radius: var(--radius);
+  background: rgba(251, 251, 249, 0.94);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+}
+
+.hud-card {
+  top: 16px;
+  left: 16px;
+  min-width: 232px;
+  max-width: 340px;
+}
+
+.hud-card__head,
+.status-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.hud-card__value,
+.status-card__value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-card {
+  left: 16px;
+  /* 版权条高 28px、贴底 3px：卡片抬到它上面，别把数据署名压住 */
+  bottom: 34px;
+  min-width: 268px;
+  max-width: 420px;
+}
+
+/* ---------- 城堡顶部指标卡 ---------- */
+
+/* 通服大厦的 .stat-strip 让出了右侧设备面板的位置；城堡没有那个面板，
+   只让开左上角的「实时状态」卡（最宽 340px），指标卡靠右排 */
+#app[data-site="castle"] .stat-strip {
+  right: 16px;
+  left: 372px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 860px),
+(max-height: 520px) and (orientation: landscape) {
+  /* 窄屏：实时状态卡占满一行，指标卡挪到它下面 */
+  #app[data-site="castle"] .stat-strip {
+    top: 74px;
+    right: 10px;
+    left: 10px;
+    justify-content: flex-start;
+  }
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan-500);
+  flex: none;
+}
+
+.dot--pulse {
+  animation: pulse 2s infinite;
+}
+
+.dot--ok {
+  background: #3f8f6a;
+  box-shadow: 0 0 0 2px rgba(63, 143, 106, 0.16);
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(109, 154, 163, 0.45);
+  }
+
+  70% {
+    box-shadow: 0 0 0 6px rgba(109, 154, 163, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(109, 154, 163, 0);
+  }
+}
+
+/* ---------- 键位与手势说明 ---------- */
+
+.key-help {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 30;
+  width: 264px;
+  padding: 12px 14px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius);
+  background: rgba(12, 16, 19, 0.95);
+  color: #cfd6da;
+  font-size: 12px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 12px 28px rgba(4, 7, 9, 0.5);
+}
+
+.key-help[hidden] {
+  display: none;
+}
+
+.key-help__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #7d878d;
+}
+
+.key-help__close {
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: #7d878d;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.key-help__close:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+}
+
+.key-help__list {
+  display: grid;
+  gap: 5px;
+  margin: 9px 0 0;
+}
+
+.key-help__row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.key-help__row dt {
+  flex: none;
+  min-width: 92px;
+  padding: 1px 6px;
+  border-radius: 1px;
+  background: rgba(109, 154, 163, 0.14);
+  color: #a6c8ce;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-align: center;
+}
+
+.key-help__row dd {
+  margin: 0;
+  color: #b9c2c7;
+  font-size: 11.5px;
+}
+
+/* ---------- 入场动画 ---------- */
+
+.toolbar,
+.viewport {
+  animation: rise 0.35s ease both;
+}
+
+/* 视口只做淡入：带 transform 的动画会给 .viewport 建独立堆叠上下文，
+   导致里面的设备详情面板压不过侧栏遮罩，点不到"删除设备" */
+.viewport {
+  animation: viewport-fade 0.35s ease both;
+  animation-delay: 0.06s;
+}
+
+@keyframes viewport-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- 响应式：平板 / 横屏手机 / 窄屏 ---------- */
+
+@media (max-width: 860px),
+(max-height: 520px) and (orientation: landscape) {
+  .castle-app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "topbar"
+      "main";
+    grid-template-rows: var(--topbar-h) minmax(0, 1fr);
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  #app.sidebar-open .sidebar {
+    display: flex;
+    position: fixed;
+    top: var(--topbar-h);
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-w);
+    max-width: 82vw;
+    z-index: 30;
+    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.25);
+  }
+
+  #app.sidebar-open .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    background: rgba(9, 12, 14, 0.45);
+  }
+
+  .topbar {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+
+  .topbar__toggle {
+    width: 34px;
+    padding-left: 12px;
+    border-right: none;
+  }
+
+  .toolbar {
+    padding: 10px 12px;
+  }
+
+  .viewport {
+    width: 100%;
+  }
+}
+
+/* ---------- 手机竖屏 ---------- */
+
+@media (max-width: 560px) {
+  :root {
+    --topbar-h: 48px;
+  }
+
+  .brand__mark {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius);
+  }
+
+  .brand__name {
+    font-size: 15px;
+  }
+
+  .site-tabs {
+    padding: 0;
+  }
+
+  .site-tab {
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+
+  .toolbar {
+    gap: 8px;
+    padding: 8px 12px;
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+
+  .toolbar__title {
+    font-size: 15px;
+    gap: 8px;
+  }
+
+  .toolbar__title::before {
+    height: 15px;
+  }
+
+  .float-card {
+    padding: 8px 10px;
+  }
+
+  .hud-card {
+    top: 10px;
+    right: max(10px, env(safe-area-inset-right));
+    left: max(10px, env(safe-area-inset-left));
+    max-width: none;
+  }
+
+  .status-card {
+    right: max(10px, env(safe-area-inset-right));
+    bottom: calc(32px + env(safe-area-inset-bottom));
+    left: max(10px, env(safe-area-inset-left));
+    max-width: none;
+  }
+
+  .hud-card__head,
+  .status-card__head {
+    margin-bottom: 4px;
+    font-size: 11px;
+  }
+
+  .hud-card__value,
+  .status-card__value {
+    font-size: 11.5px;
+  }
+}
+
+/* ---------- 手机横屏 / 很矮的窗口 ---------- */
+
+@media (max-height: 520px) and (orientation: landscape) {
+  :root {
+    --topbar-h: 42px;
+  }
+
+  .topbar {
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+  }
+
+  .brand__mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  .toolbar {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .float-card {
+    padding: 6px 9px;
+  }
+
+  .hud-card {
+    top: 8px;
+    left: max(10px, env(safe-area-inset-left));
+    max-width: 42vw;
+  }
+
+  .status-card {
+    right: max(10px, env(safe-area-inset-right));
+    bottom: calc(30px + env(safe-area-inset-bottom));
+    left: auto;
+    max-width: 42vw;
+  }
+}
+
+
+/* ---------- 太阳面板：轨迹图 + 高度角 + 季节 ---------- */
+
+.sun-panel {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 12;
+  width: 244px;
+  padding: 11px 13px 12px;
+  border-radius: var(--radius);
+  background: rgba(251, 251, 249, 0.94);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+}
+
+.sun-panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.sun-panel__title {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sun-panel__clock {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+}
+
+/* 轨迹图：viewBox 的宽高比就是元素宽高比，指针坐标才能和图上的点对上 */
+.sun-panel__arc {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 220 / 92;
+  touch-action: none;
+  cursor: grab;
+}
+
+.sun-panel__arc:active {
+  cursor: grabbing;
+}
+
+.sun-panel__horizon {
+  stroke: rgba(20, 25, 29, 0.3);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.sun-panel__path {
+  fill: none;
+  stroke: var(--cyan-600);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* 地平线以下的那段：太阳在地下，只是标出轨迹走到哪 */
+.sun-panel__path--below {
+  stroke: rgba(20, 25, 29, 0.22);
+  stroke-dasharray: 2 3;
+}
+
+.sun-panel__dot {
+  fill: #f5a53a;
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
+
+.sun-panel__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--text-soft);
+}
+
+.sun-panel__row > label,
+.sun-panel__row > span:first-child {
+  flex: none;
+  min-width: 38px;
+}
+
+.sun-panel__slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--cyan-600);
+  cursor: pointer;
+}
+
+.sun-panel__value {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.sun-panel__seasons {
+  display: flex;
+  margin-top: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+}
+
+.sun-panel__seasons button {
+  flex: 1;
+  padding: 5px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sun-panel__seasons button + button {
+  box-shadow: inset 1px 0 0 var(--hairline);
+}
+
+.sun-panel__seasons button:hover {
+  background: rgba(20, 25, 29, 0.05);
+}
+
+.sun-panel__seasons button.is-active {
+  background: var(--text);
+  color: var(--panel);
+}
+
+.sun-panel__seasons button:focus-visible {
+  outline: 1px solid var(--cyan-500);
+  outline-offset: -3px;
+}
+
+/* 窄屏：让开底部那条状态卡，收窄一点 */
+@media (max-width: 560px) {
+  .sun-panel {
+    right: max(10px, env(safe-area-inset-right));
+    bottom: calc(58px + env(safe-area-inset-bottom));
+    width: 208px;
+    padding: 8px 10px 9px;
+  }
+}
