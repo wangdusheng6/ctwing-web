@@ -69,7 +69,7 @@
         <div class="sidebar__section">
           <ul class="remote-list">
             <li>
-              <a id="hmiLink" class="remote-item hmi-link" href="http://localhost:8787/hmi" target="_self">
+              <a id="hmiLink" class="remote-item hmi-link" href="https://ctwing-api.onrender.com/hmi" target="_self">
                 <span>打开工厂组态画面</span>
                 <span class="hmi-link__hint" aria-hidden="true">›</span>
               </a>
@@ -364,12 +364,11 @@
     (function () {
       const link = document.getElementById('hmiLink');
       if (!link) return;
-      // 构建时由 VITE_API_BASE 注入后端基址（静态托管）；本地开发未注入则回落同源 8787
+      // 后端基址：优先构建时注入的 VITE_API_BASE，没注入就用公网后端，任何情况都不回落到本机端口
       const raw = '%VITE_API_BASE%';
-      const base = /^https?:\/\//.test(raw) ? raw.replace(/\/+$/, '') : '';
+      const base = /^https?:\/\//.test(raw) ? raw.replace(/\/+$/, '') : 'https://ctwing-api.onrender.com';
       const refresh = function () {
-        const origin = base || location.protocol + '//' + location.hostname + ':8787';
-        link.href = origin + '/hmi?from=' + encodeURIComponent(location.href);
+        link.href = base + '/hmi?from=' + encodeURIComponent(location.href);
       };
       refresh();
       document.getElementById('siteTabs')?.addEventListener('click', function () {
