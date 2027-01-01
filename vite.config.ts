@@ -4,9 +4,6 @@ import { viteStaticCopy } from 'vite-plugin-static-copy';
 const cesiumSource = 'node_modules/cesium/Build/Cesium';
 const cesiumBaseUrl = 'cesium';
 
-/** 本地桥接（后端仓库 ctwing-api）：dev 时 /api 同源转发过去 */
-const DEV_BRIDGE_TARGET = process.env.DEV_BRIDGE_TARGET || 'http://127.0.0.1:8787';
-
 export default defineConfig({
   define: {
     CESIUM_BASE_URL: JSON.stringify(`/${cesiumBaseUrl}/`),
@@ -21,14 +18,8 @@ export default defineConfig({
       ],
     }),
   ],
+  // 不再配置 /api 代理：页面直接调公网后端（见 src/shared/api-base.ts），任何环境都不需要本机服务
   server: {
     host: '0.0.0.0',
-    // 本地开发把 /api 转给后端仓库起的桥接（node server/ctwing-bridge.mjs，8787）
-    proxy: {
-      '/api': {
-        target: DEV_BRIDGE_TARGET,
-        changeOrigin: true,
-      },
-    },
   },
 });
